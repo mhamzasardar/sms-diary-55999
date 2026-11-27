@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daily School Diary Generator</title>
+    <!-- html2canvas library for generating Image -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f0f2f5;
+            margin: 0;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .container {
+            width: 100%;
+            max-width: 520px;
+        }
+        .controls {
+            background: #ffffff;
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        .controls h3 {
+            margin-top: 0;
+            color: #1a73e8;
+            font-size: 18px;
+            text-align: center;
+        }
+        .row {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+        input, select, textarea {
+            width: 100%;
+            padding: 8px 10px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 14px;
+            box-sizing: border-box;
+            font-family: inherit;
+        }
+        .subject-entry {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 10px;
+            align-items: flex-start;
+        }
+        .subject-entry input.sub-name {
+            width: 30%;
+            font-weight: bold;
+        }
+        .subject-entry textarea.sub-hw {
+            width: 60%;
+            height: 44px;
+            resize: none;
+            overflow: hidden;
+            line-height: 1.45;
+            display: block;
+        }
+        .btn-remove {
+            width: 10%;
+            min-width: 34px;
+            background: #ff4d4d;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            padding: 9px 0;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .btn-add {
+            width: 100%;
+            background: #28a745;
+            color: white;
+            border: none;
+            padding: 10px;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 5px;
+        }
+
+        /* Diary Card Design (This part converts to Image) */
+        #diary-card {
+            background: #ffffff;
+            border: 3px solid #1e3a8a;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            color: #111;
+        }
+        .card-header {
+            text-align: center;
+            border-bottom: 2px solid #1e3a8a;
+            padding-bottom: 10px;
+            margin-bottom: 12px;
+        }
+        .card-header h2 {
+            margin: 0;
+            color: #1e3a8a;
+            font-size: 22px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .card-header p {
+            margin: 4px 0 0;
+            font-size: 13px;
+            font-weight: bold;
+            color: #555;
+        }
+        .meta-info {
+            display: flex;
+            justify-content: space-between;
+            background: #eef2ff;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: #1e3a8a;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 10px;
+        }
+        th, td {
+            border: 1px solid #cbd5e1;
+            padding: 10px;
+            text-align: left;
+            font-size: 14px;
+            word-break: break-word;
+            white-space: pre-line;
+        }
+        th {
+            background-color: #1e3a8a;
+            color: white;
+            width: 28%;
+        }
+        td.sub-col {
+            font-weight: bold;
+            background-color: #f8fafc;
+            color: #0f172a;
+            white-space: normal;
+        }
+        /* Urdu text support */
+        .urdu-text {
+            direction: rtl;
+            text-align: right;
+            font-family: 'Jameel Noori Nastaleeq', 'Noto Nastaliq Urdu', Tahoma, sans-serif;
+            font-size: 16px;
+            line-height: 1.7;
+        }
+        .card-footer {
+            text-align: center;
+            font-size: 11px;
+            color: #64748b;
+            margin-top: 12px;
+            border-top: 1px dashed #cbd5e1;
+            padding-top: 8px;
+        }
+
+        /* Action Buttons */
+        .action-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        .btn-whatsapp-img {
+            background: #128C7E;
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+        }
+        .btn-whatsapp-txt {
+            background: #25D366;
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- Input Form -->
+    <div class="controls">
+        <h3>📝 ڈائری تفصیلات درج کریں</h3>
+        <div class="row">
+            <input type="text" id="schoolInput" placeholder="School Name" value="SHIFA MODEL SCHOOL" oninput="updateCard()">
+        </div>
+        <div class="row">
+            <input type="text" id="classInput" placeholder="Class (e.g. 5th)" value="Class: 5th" oninput="updateCard()">
+            <input type="text" id="sectionInput" placeholder="Section (e.g. A)" value="Section: A" oninput="updateCard()">
+            <input type="date" id="dateInput" onchange="updateCard()">
+        </div>
+
+        <div id="subjects-container">
+            <!-- Default Subjects -->
+            <div class="subject-entry">
+                <input type="text" class="sub-name" value="English" oninput="updateCard()">
+                <textarea class="sub-hw" rows="1" placeholder="English homework..." oninput="handleTextarea(this)" onkeyup="handleTextarea(this)" onpaste="setTimeout(() => handleTextarea(this), 10)"></textarea>
+                <button class="btn-remove" onclick="removeRow(this)">X</button>
+            </div>
+            <div class="subject-entry">
+                <input type="text" class="sub-name" value="Urdu" oninput="updateCard()">
+                <textarea class="sub-hw" rows="1" placeholder="اردو ہوم ورک لکھیں..." oninput="handleTextarea(this)" onkeyup="handleTextarea(this)" onpaste="setTimeout(() => handleTextarea(this), 10)"></textarea>
+                <button class="btn-remove" onclick="removeRow(this)">X</button>
+            </div>
+            <div class="subject-entry">
+                <input type="text" class="sub-name" value="Maths" oninput="updateCard()">
+                <textarea class="sub-hw" rows="1" placeholder="Maths homework..." oninput="handleTextarea(this)" onkeyup="handleTextarea(this)" onpaste="setTimeout(() => handleTextarea(this), 10)"></textarea>
+                <button class="btn-remove" onclick="removeRow(this)">X</button>
+            </div>
+        </div>
+
+        <button class="btn-add" onclick="addSubject()">+ Add Another Subject (مزید مضمون شامل کریں)</button>
+    </div>
+
+    <!-- Live Preview Card (Converted to Image) -->
+    <div id="diary-card">
+        <div class="card-header">
+            <h2 id="displaySchool">SHIFA MODEL SCHOOL</h2>
+            <p>DAILY HOMEWORK DIARY</p>
+        </div>
+        <div class="meta-info">
+            <span id="displayClassSec">Class: 5th | Section: A</span>
+            <span id="displayDate">Date: --/--/----</span>
+        </div>
+        <table>
+            <thead>
+                <tr>
+                    <th>Subject</th>
+                    <th>Homework / Classwork</th>
+                </tr>
+            </thead>
+            <tbody id="diaryTableBody">
+                <!-- Rows dynamically generated here -->
+            </tbody>
+        </table>
+        <div class="card-footer">
+            Note: Parents are requested to check their child's diary daily.
+        </div>
+    </div>
+
+    <!-- Share Buttons -->
+    <div class="action-buttons">
+        <button class="btn-whatsapp-img" onclick="shareClassImageOnWhatsApp()">
+            📸 Share Class Image on WhatsApp
+        </button>
+        <button class="btn-whatsapp-txt" onclick="shareTextOnWhatsApp()">
+            💬 Share Text on WhatsApp (ایڈمن کو بھیجیں)
+        </button>
+    </div>
+</div>
+
+<script>
+    // Set today's date automatically
+    window.onload = function() {
+        const today = new Date().toISOString().split('T')[0];
+        document.getElementById('dateInput').value = today;
+        document.querySelectorAll('.sub-hw').forEach(autoResize);
+        updateCard();
+    };
+
+    // Auto-expand textarea height accurately as text grows
+    function autoResize(textarea) {
+        textarea.style.height = 'auto';
+        const newHeight = Math.max(44, textarea.scrollHeight + 4);
+        textarea.style.height = newHeight + 'px';
+    }
+
+    // Handle textarea input + update live card
+    function handleTextarea(textarea) {
+        autoResize(textarea);
+        updateCard();
+    }
+
+    // Add new subject row
+    function addSubject() {
+        const container = document.getElementById('subjects-container');
+        const div = document.createElement('div');
+        div.className = 'subject-entry';
+        div.innerHTML = `
+            <input type="text" class="sub-name" placeholder="Subject Name" oninput="updateCard()">
+            <textarea class="sub-hw" rows="1" placeholder="Homework details..." oninput="handleTextarea(this)" onkeyup="handleTextarea(this)" onpaste="setTimeout(() => handleTextarea(this), 10)"></textarea>
+            <button class="btn-remove" onclick="removeRow(this)">X</button>
+        `;
+        container.appendChild(div);
+        updateCard();
+    }
+
+    // Remove a subject row
+    function removeRow(btn) {
+        btn.parentElement.remove();
+        updateCard();
+    }
+
+    // Check if text contains Urdu characters for RTL alignment
+    function isUrdu(text) {
+        const urduPattern = /[\u0600-\u06FF]/;
+        return urduPattern.test(text);
+    }
+
+    // Update the live diary card
+    function updateCard() {
+        const school = document.getElementById('schoolInput').value || 'SCHOOL NAME';
+        const cls = document.getElementById('classInput').value;
+        const sec = document.getElementById('sectionInput').value;
+        const rawDate = document.getElementById('dateInput').value;
+
+        document.getElementById('displaySchool').innerText = school;
+        document.getElementById('displayClassSec').innerText = `${cls} ${sec ? '| ' + sec : ''}`;
+
+        if (rawDate) {
+            const parts = rawDate.split('-');
+            document.getElementById('displayDate').innerText = `Date: ${parts[2]}-${parts[1]}-${parts[0]}`;
+        }
+
+        const tbody = document.getElementById('diaryTableBody');
+        tbody.innerHTML = '';
+
+        const entries = document.querySelectorAll('.subject-entry');
+        entries.forEach(entry => {
+            const sub = entry.querySelector('.sub-name').value.trim();
+            const hw = entry.querySelector('.sub-hw').value.trim();
+
+            if (sub || hw) {
+                const tr = document.createElement('tr');
+                const urduClass = isUrdu(hw) ? 'urdu-text' : '';
+                tr.innerHTML = `
+                    <td class="sub-col">${sub}</td>
+                    <td class="${urduClass}">${hw || '-'}</td>
+                `;
+                tbody.appendChild(tr);
+            }
+        });
+    }
+
+    // Build formatted text for WhatsApp
+    function getFormattedDiaryText() {
+        const school = document.getElementById('schoolInput').value;
+        const cls = document.getElementById('classInput').value;
+        const sec = document.getElementById('sectionInput').value;
+        const date = document.getElementById('displayDate').innerText;
+
+        let text = `*${school}*\n*${cls} ${sec}* | ${date}\n------------------\n`;
+
+        const entries = document.querySelectorAll('.subject-entry');
+        entries.forEach(entry => {
+            const sub = entry.querySelector('.sub-name').value.trim();
+            const hw = entry.querySelector('.sub-hw').value.trim();
+            if (sub && hw) {
+                text += `*${sub}:*\n${hw}\n\n`;
+            }
+        });
+
+        return text.trim();
+    }
+
+    // Share Class Image directly to WhatsApp
+    function shareClassImageOnWhatsApp() {
+        const card = document.getElementById('diary-card');
+        html2canvas(card, { scale: 2 }).then(canvas => {
+            canvas.toBlob(async function(blob) {
+                const fileName = `Class_Diary_${document.getElementById('classInput').value.replace(/\s+/g, '')}.png`;
+                const file = new File([blob], fileName, { type: 'image/png' });
+
+                if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                    try {
+                        await navigator.share({
+                            files: [file],
+                            title: 'Class Diary Image',
+                            text: `${document.getElementById('classInput').value} ${document.getElementById('sectionInput').value} Diary`
+                        });
+                        return;
+                    } catch (err) {
+                        if (err.name === 'AbortError') return;
+                    }
+                }
+
+                // Fallback for desktop / browsers without direct file share: download image & open WhatsApp
+                const link = document.createElement('a');
+                link.download = fileName;
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+
+                const msg = encodeURIComponent(`${document.getElementById('classInput').value} ${document.getElementById('sectionInput').value} Diary Image Downloaded.`);
+                window.open(`https://wa.me/?text=${msg}`, '_blank');
+            });
+        });
+    }
+
+    // Share Text directly to WhatsApp
+    async function shareTextOnWhatsApp() {
+        const text = getFormattedDiaryText();
+
+        if (navigator.share) {
+            try {
+                await navigator.share({
+                    title: 'School Diary',
+                    text: text
+                });
+                return;
+            } catch (err) {
+                if (err.name === 'AbortError') return;
+            }
+        }
+
+        const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(text)}`;
+        window.open(whatsappUrl, '_blank');
+    }
+</script>
+
+</body>
+</html>
